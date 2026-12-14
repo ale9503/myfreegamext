@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Juegos Gratis</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Juegos Gratis</h1>
+      <p id="estado" class="muted">—</p>
+    </div>
+    <div class="hbtns">
+      <button id="asistente" title="Configurar qué juegos gratis buscar">Asistente</button>
+      <button id="revisar" class="primary">Revisar ahora</button>
+    </div>
+  </header>
+
+  <div id="actividad" class="act idle">Consultando…</div>
+
+  <div id="banner-prueba" class="banner" hidden>
+    <strong>Modo prueba activo.</strong> No reclama nada. En Epic abre el checkout y verifica total 0,
+    pero no confirma el pedido; en GOG, Steam e itch se detiene antes de reclamar; Ubisoft no se abre.
+    Cuando salga bien, apágalo en Ajustes.
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="juegos" class="on">Regalos</button>
+    <button data-tab="catalogo">Catálogo</button>
+    <button data-tab="ajustes">Ajustes</button>
+    <button data-tab="registro">Registro</button>
+  </nav>
+
+  <section id="juegos">
+    <div id="lista"></div>
+    <p id="vacio" class="muted center" hidden>No hay regalos detectados todavía. Pulsa «Revisar ahora».</p>
+  </section>
+
+  <section id="catalogo" hidden>
+    <div id="catResumen"></div>
+    <div id="catLista"></div>
+  </section>
+
+  <section id="ajustes" hidden>
+    <label class="row"><input type="checkbox" id="modoPrueba"> <span><b>Modo prueba</b><br><small class="muted">No reclama; verifica que todo esté listo (en Epic abre el checkout sin confirmar).</small></span></label>
+    <h2>Tiendas</h2>
+    <div id="tiendas" class="grid"></div>
+    <h2>Funcionamiento</h2>
+    <label class="row">Revisar cada <input type="number" id="intervaloHoras" min="1" max="48"> horas</label>
+    <label class="row"><input type="checkbox" id="ventanaVisible"> <span>Usar una ventana aparte para reclamar<br><small class="muted">Recomendado: Epic falla en pestañas de fondo.</small></span></label>
+    <label class="row"><input type="checkbox" id="cerrarPestanas"> <span>Cerrar la pestaña cuando termina bien</span></label>
+    <label class="row"><input type="checkbox" id="gogDesuscribir"> <span>GOG: desmarcar el boletín tras reclamar<br><small class="muted">Reclamar en GOG te suscribe a su boletín.</small></span></label>
+    <div class="actions">
+      <button id="guardar" class="primary">Guardar</button>
+      <button id="borrar" class="danger">Borrar historial</button>
+    </div>
+    <p id="guardado" class="muted"></p>
+  </section>
+
+  <section id="registro" hidden>
+    <h2>Casos en vivo por verificar</h2>
+    <p class="muted">Flujos que aún no han pasado con tus cuentas. Cuando ocurran, se guardan los datos aquí: pulsa «Copiar datos» y pásaselos a Claude para revisarlos.</p>
+    <div id="casos"></div>
+    <h2>Registro</h2>
+    <ul id="log"></ul>
+  </section>
+
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

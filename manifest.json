@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Juegos Gratis",
+  "version": "0.1.0",
+  "description": "Detecta y reclama juegos gratis (Epic, GOG, Steam, itch.io, Ubisoft) usando las sesiones de tu propio navegador.",
+  "minimum_chrome_version": "120",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["alarms", "storage", "unlimitedStorage", "tabs", "scripting", "notifications", "cookies"],
+  "host_permissions": [
+    "https://www.gamerpower.com/*",
+    "https://*.epicgames.com/*",
+    "https://www.gog.com/*",
+    "https://store.steampowered.com/*",
+    "https://api.steampowered.com/*",
+    "https://catalog.gog.com/*",
+    "https://itch.io/*",
+    "https://*.itch.io/*",
+    "https://*.ubisoft.com/*"
+  ],
+  "options_page": "wizard/wizard.html",
+  "action": {
+    "default_title": "Juegos Gratis",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

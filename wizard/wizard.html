@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Asistente de búsqueda · Juegos Gratis</title>
+  <link rel="stylesheet" href="wizard.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Asistente de búsqueda de juegos gratis</h1>
+      <p class="muted">Elige qué juegos gratis quieres que la extensión busque y agregue a tus bibliotecas. Puedes volver a cambiarlo cuando quieras.</p>
+    </header>
+
+    <ol class="steps" id="steps"></ol>
+
+    <!-- 1 -->
+    <section data-step="1">
+      <h2>1 · Tiendas</h2>
+      <div class="cards">
+        <label class="card"><input type="checkbox" data-k="steam.on"><div><b>Steam</b><p>Promos a -100% aunque no se anuncien, juegos recién gratis, el catálogo gratis existente y DLC gratis de tus juegos. <span class="tag auto">automático</span></p></div></label>
+        <label class="card"><input type="checkbox" data-k="gog.on"><div><b>GOG</b><p>Catálogo de juegos gratis con nota y géneros. Agrega solo si GOG muestra «añadir a la biblioteca»; si solo ofrece carrito, te lo deja listo para que lo hagas tú. <span class="tag mixto">auto o asistido</span></p></div></label>
+        <label class="card"><input type="checkbox" data-k="itch.on"><div><b>itch.io</b><p>Juegos de pago al 100% de descuento (los únicos que itch deja «reclamar» a la biblioteca). <span class="tag auto">automático</span></p></div></label>
+        <label class="card"><input type="checkbox" data-k="epic.on"><div><b>Epic Games</b><p>Juegos gratis permanentes (free-to-play). Cada uno pasa por el checkout con la guardia de precio 0 y puede pedir captcha, por eso va con tope bajo. <span class="tag mixto">automático, lento</span></p></div></label>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section data-step="2">
+      <h2>2 · Qué buscar</h2>
+      <fieldset data-store="steam"><legend>Steam</legend>
+        <label class="row"><input type="checkbox" data-k="steam.promos"> <span><b>Promos «gratis para siempre»</b> (-100%), aunque no salgan en ningún aviso</span></label>
+        <label class="row"><input type="checkbox" data-k="steam.nuevos"> <span><b>Recién publicados gratis</b></span></label>
+        <label class="row"><input type="checkbox" data-k="steam.existentes"> <span><b>Catálogo gratis existente</b>, de mejor a peor nota, unos cuantos por revisión. Cada semana se repasa para pescar los que pasaron a ser gratis.</span></label>
+        <label class="row"><input type="checkbox" data-k="steam.dlc"> <span><b>DLC gratis</b> solo de juegos que ya tienes</span></label>
+      </fieldset>
+      <fieldset data-store="epic"><legend>Epic</legend>
+        <label class="row">Orden <select data-k="epic.orden"><option value="releaseDate">Más nuevos primero</option><option value="title">Alfabético</option></select></label>
+      </fieldset>
+      <p class="muted" data-store="itch">itch.io: solo juegos al 100%. GOG: todo su catálogo gratis.</p>
+    </section>
+
+    <!-- 3 -->
+    <section data-step="3">
+      <h2>3 · Calidad</h2>
+      <fieldset data-store="steam"><legend>Steam · catálogo existente</legend>
+        <label class="row">Mínimo <input type="number" min="0" max="100" data-k="steam.minPct" class="num"> % de reseñas positivas</label>
+        <label class="row">Mínimo <input type="number" min="0" data-k="steam.minResenas" class="num"> reseñas</label>
+      </fieldset>
+      <fieldset data-store="steam"><legend>Steam · juegos nuevos: puntaje de calidad (sin depender de reseñas)</legend>
+        <div class="tagtools"><label class="row" style="flex:1;margin:0"><input type="checkbox" data-k="steam.calidad.on"> <span><b>Usar puntaje de calidad</b> para los recién publicados</span></label>
+          <button id="calidadRecomendados" title="Vuelve a los valores calibrados con Zomboid, Forza, Age of Mythology, It Takes Two…">Valores recomendados</button></div>
+        <p class="regla aviso hidden" id="calidadApagada">Apagado: entra <b>cualquier</b> juego nuevo gratis que pase tus otros filtros. Marca la casilla para filtrar por calidad.</p>
+        <div id="calidadCampos">
+          <p class="regla" id="calidadRegla"></p>
+          <label class="row">Un juego nuevo entra si suma al menos <input type="number" min="1" max="8" data-k="steam.calidad.minPuntos" class="num"> puntos. Cada señal cumplida suma 1 (muchos jugadores, 2):</label>
+          <div class="senales">
+            <label class="row"><input type="checkbox" data-k="steam.calidad.jugadores.on" data-senal> Al menos <input type="number" min="0" data-k="steam.calidad.jugadores.min" class="num"> jugadores conectados ahora; cuenta doble desde <input type="number" min="0" data-k="steam.calidad.jugadores.minDoble" class="num"></label>
+            <label class="row"><input type="checkbox" data-k="steam.calidad.generos.on" data-senal> Es de tu estilo: tiene alguna de estas etiquetas entre sus <input type="number" min="1" max="20" data-k="steam.calidad.generos.top" class="num"> principales</label>
+            <div class="estilo">
+              <div class="chips" id="estiloSel"><span class="muted">Cargando etiquetas…</span></div>
+              <div class="tagtools"><input type="search" id="estiloBuscar" list="estiloOpciones" placeholder="Agregar etiqueta (p. ej. Construcción de bases)"><button id="estiloAgregar">Agregar</button><button id="estiloRecomendadas">Recomendadas</button></div>
+              <datalist id="estiloOpciones"></datalist>
+              <p class="muted">Evita etiquetas muy amplias (Estrategia, Mundo abierto, Simulación): muchos indies pequeños también las tienen.</p>
+            </div>
+            <label class="row"><input type="checkbox" data-k="steam.calidad.editoras.on" data-senal> Editora o estudio de la lista de grandes (<a href="#" id="verEditoras">ver / editar</a>)</label>
+            <label class="row col hidden" id="editorasBox"><span class="muted">Una por línea. Basta con parte del nombre («Bandai Namco» cubre «BANDAI NAMCO Entertainment»).</span>
+              <textarea id="editorasLista" rows="8"></textarea></label>
+            <label class="row"><input type="checkbox" data-k="steam.calidad.idiomas.on" data-senal> Interfaz en al menos <input type="number" min="1" data-k="steam.calidad.idiomas.min" class="num"> idiomas</label>
+            <label class="row"><input type="checkbox" data-k="steam.calidad.voces.on" data-senal> Voces completas en al menos <input type="number" min="1" data-k="steam.calidad.voces.min" class="num"> idiomas</label>
+            <label class="row"><input type="checkbox" data-k="steam.calidad.franquicia.on" data-senal> Pertenece a una franquicia</label>
+            <label class="row"><input type="checkbox" data-k="steam.calidad.metacritic.on" data-senal> Nota de la crítica (Metacritic, vía Steam) de al menos <input type="number" min="0" max="100" data-k="steam.calidad.metacritic.min" class="num"></label>
+            <label class="row"><input type="checkbox" data-k="steam.calidad.deck.on" data-senal> Steam Deck verificado <span class="muted">(señal débil)</span></label>
+            <label class="row"><input type="checkbox" data-k="steam.calidad.precio.on" data-senal> Solo promos: precio normal de al menos US$ <input type="number" min="0" data-k="steam.calidad.precio.minUSD" class="num"></label>
+          </div>
+          <label class="row"><input type="checkbox" data-k="steam.calidad.aPromos"> Aplicar el puntaje también a las promos -100%</label>
+          <label class="row"><input type="checkbox" data-k="steam.calidad.sinAccesoAnticipado"> Descartar juegos en acceso anticipado</label>
+          <p class="muted">Los que no lleguen al puntaje se vuelven a mirar a los 3 días: un juego nuevo gana jugadores y notas con el tiempo.</p>
+        </div>
+      </fieldset>
+      <fieldset data-store="steam"><legend>Steam · recién publicados: reseñas (opcional)</legend>
+        <p class="muted">Los juegos nuevos casi no tienen reseñas: deja 0 para no exigirlas y usar solo el puntaje.
+        <label class="row">Mínimo <input type="number" min="0" max="100" data-k="steam.nuevosMinPct" class="num"> % positivas</label>
+        <label class="row">Mínimo <input type="number" min="0" data-k="steam.nuevosMinResenas" class="num"> reseñas</label>
+      </fieldset>
+      <fieldset data-store="gog"><legend>GOG</legend>
+        <label class="row">Nota mínima <input type="number" min="0" max="5" step="0.5" data-k="gog.minNota" class="num"> de 5</label>
+        <label class="row">Mínimo <input type="number" min="0" data-k="gog.minResenas" class="num"> reseñas</label>
+      </fieldset>
+      <p class="muted" data-store="itch epic">itch.io y Epic no dan reseñas comparables: no se filtran por calidad.</p>
+    </section>
+
+    <!-- 4 -->
+    <section data-step="4">
+      <h2>4 · Géneros y etiquetas</h2>
+      <fieldset data-store="steam"><legend>Steam</legend>
+        <p class="regla" id="tagRegla">Cargando etiquetas de Steam…</p>
+        <div class="tagtools">
+          <input type="search" id="tagBuscar" placeholder="Buscar etiqueta (acción, terror, anime…)">
+          <button id="tagTodos">Marcar todas</button>
+          <button id="tagNinguno">Desmarcar todas</button>
+        </div>
+        <div class="tagtools hidden" id="tagFiltroBtns">
+          <span class="muted" id="tagFiltroInfo"></span>
+          <button id="tagMarcarVis">Marcar las que coinciden</button>
+          <button id="tagDesmarcarVis">Desmarcar las que coinciden</button>
+        </div>
+        <div class="taglist checks" id="tagList"></div>
+      </fieldset>
+      <fieldset data-store="gog"><legend>GOG</legend>
+        <div class="tagtools"><span class="muted" id="gogRegla"></span><button id="gogTodos">Marcar todos</button></div>
+        <div class="grid" id="gogGeneros"></div>
+      </fieldset>
+      <fieldset data-store="itch"><legend>itch.io</legend>
+        <label class="row col">Solo estas etiquetas (separadas por coma, en inglés: horror, visual-novel, puzzle…)
+          <input type="text" id="itchTags" placeholder="vacío = todas"></label>
+        <label class="row col">Excluir géneros (separados por coma: visual novel, dating sim…)
+          <input type="text" id="itchExcluir" placeholder="vacío = ninguno"></label>
+      </fieldset>
+    </section>
+
+    <!-- 5 -->
+    <section data-step="5">
+      <h2>5 · Contenido para adultos</h2>
+      <fieldset data-store="steam"><legend>Steam · permitir juegos con…</legend>
+        <label class="row"><input type="checkbox" data-k="steam.adultos.5"> Contenido maduro general</label>
+        <label class="row"><input type="checkbox" data-k="steam.adultos.2"> Violencia o sangre frecuente</label>
+        <label class="row"><input type="checkbox" data-k="steam.adultos.1"> Algo de desnudez o contenido sexual</label>
+        <label class="row"><input type="checkbox" data-k="steam.adultos.4"> Desnudez o contenido sexual frecuente</label>
+        <label class="row"><input type="checkbox" data-k="steam.adultos.3"> Contenido sexual solo para adultos (+18)</label>
+        <p class="note">Para que Steam muestre juegos +18 en las búsquedas, actívalo tú en tu cuenta:
+          <a href="https://store.steampowered.com/account/preferences" target="_blank">Steam → Preferencias de la tienda → Contenido para adultos</a>.
+          La extensión no cambia esa configuración.</p>
+      </fieldset>
+      <fieldset data-store="gog"><legend>GOG</legend>
+        <label class="row"><input type="checkbox" data-k="gog.incluir18"> Incluir juegos clasificados +18</label>
+      </fieldset>
+      <p class="muted" data-store="itch epic">itch.io y Epic no se filtran aquí (itch oculta lo +18 según tu cuenta).</p>
+    </section>
+
+    <!-- 6 -->
+    <section data-step="6">
+      <h2>6 · Ritmo</h2>
+      <p class="muted">Cuántos agrega como máximo en cada revisión (cada <span id="horas">6</span> h). Ir despacio evita que las tiendas bloqueen la cuenta por exceso.</p>
+      <label class="row" data-store="steam">Steam <input type="number" min="1" max="50" data-k="steam.max" class="num"> licencias por revisión</label>
+      <label class="row" data-store="gog">GOG <input type="number" min="1" max="20" data-k="gog.max" class="num"> por revisión</label>
+      <label class="row" data-store="itch">itch.io <input type="number" min="1" max="30" data-k="itch.max" class="num"> por revisión</label>
+      <label class="row" data-store="epic">Epic <input type="number" min="1" max="10" data-k="epic.max" class="num"> por revisión</label>
+    </section>
+
+    <!-- 7 -->
+    <section data-step="7">
+      <h2>7 · Vista previa</h2>
+      <p class="muted">Busca con tus filtros en <b>modo prueba</b>: no agrega nada. Abre una ventana de Brave un momento para usar tu sesión.</p>
+      <div class="previewbtns" id="previewBtns"></div>
+      <div id="previewOut"></div>
+    </section>
+
+    <footer>
+      <button id="atras">Atrás</button>
+      <span id="estado" class="muted"></span>
+      <button id="siguiente" class="primary">Siguiente</button>
+    </footer>
+  </main>
+  <script src="wizard.js" type="module"></script>
+</body>
+</html>
